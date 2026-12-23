@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart StudyVerse</title>
+<meta name="claude:search" content="A study platform for four engineering subjects: ADS, UHV, CN and SEQA. Add a syllabus, check coverage, present units as slides, plan study days, take timed quizzes, track progress and ask an AI tutor. Dark navy, purple and cyan glass design.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1f;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--text:#eef1ff;--mute:#9aa3c7;--pur:#8b5cf6;--cy:#22d3ee;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 Inter,system-ui,sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(800px 500px at 90% -5%,rgba(139,92,246,.35),transparent),radial-gradient(700px 500px at -10% 90%,rgba(34,211,238,.2),transparent),var(--bg);background-attachment:fixed;color-scheme:dark}
+h1,h2,h3,.big{font-family:'Space Grotesk',sans-serif;line-height:1.2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;min-height:100vh}
+nav{width:220px;flex:none;padding:20px 12px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font:700 18px 'Space Grotesk';margin:0 8px 2px}.logo span{color:var(--cy)}
+.tag{font-size:11px;color:var(--mute);margin:0 8px 20px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mute);padding:10px 12px;border-radius:10px;cursor:pointer;font:500 14px Inter}
+nav button.on,nav button:hover{background:linear-gradient(90deg,rgba(139,92,246,.35),rgba(34,211,238,.15));color:#fff}
+main{flex:1;min-width:0;padding:28px;max-width:1100px}
+@media(max-width:760px){.app{display:block}nav{width:100%;height:auto;display:flex;overflow-x:auto;padding:8px;background:#0a1030;z-index:5;border:0;border-bottom:1px solid var(--line)}.logo,.tag{display:none}nav button{width:auto;white-space:nowrap}main{padding:16px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px);animation:up .4s both;min-width:0}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.card.click{cursor:pointer;transition:transform .2s,border-color .2s}.card.click:hover{transform:translateY(-4px);border-color:var(--cy)}
+.big{font-size:32px;font-weight:700}.mute{color:var(--mute);font-size:13px}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pur),var(--cy))}
+.btn{background:linear-gradient(90deg,var(--pur),#4f7cf5);border:0;color:#fff;border-radius:10px;padding:9px 16px;font:600 13px Inter;cursor:pointer}
+.btn.alt{background:rgba(255,255,255,.08);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+input,select,textarea{background:#101738;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:14px Inter;max-width:100%}
+textarea{width:100%;min-height:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:rgba(34,211,238,.15);color:var(--cy)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.item input{margin-top:4px}
+.item label{flex:1;min-width:0;overflow-wrap:anywhere}.x{background:none;border:0;color:var(--mute);cursor:pointer}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600}
+.hero{background:linear-gradient(120deg,rgba(139,92,246,.35),rgba(34,211,238,.18))}
+.slide{min-height:360px;display:flex;flex-direction:column;justify-content:center;padding:36px;background:linear-gradient(135deg,#1a1750,#0b2a48)}
+.slide h2{font-size:28px;margin-bottom:16px}.slide li{margin:8px 0 8px 20px}.slide:fullscreen{border-radius:0;font-size:22px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.sel{border-color:var(--cy);background:rgba(34,211,238,.15)}.opt.ok{border-color:var(--ok)}.opt.bad{border-color:var(--bad)}
+.msg{padding:10px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:85%;background:var(--card);border:1px solid var(--line)}.msg.me{margin-left:auto;background:rgba(139,92,246,.3)}
+svg text{fill:var(--mute);font-size:11px}
+</style>
+<div class="app">
+<nav id="nav"><div class="logo">Smart <span>StudyVerse</span></div><div class="tag">Learn. Practice. Improve. Achieve.</div></nav>
+<main id="main"></main>
+</div>
+<script>
+const SUBJ={ADS:'Advanced Data Structures',UHV:'Universal Human Values',CN:'Computer Networks',SEQA:'Software Engineering and Quality Assurance'};
+const ADS=[['Advanced Algorithm Analysis and Recurrence Relations',6,'CO1'],['Advanced Trees and Pattern Matching',9,'CO2'],['Hashing and Advanced Data Structures',7,'CO3'],['Greedy Algorithms',8,'CO4'],['Dynamic Programming',8,'CO4'],['Advanced Graph Algorithms',7,'CO5']];
+/* sample practice questions written from the ADS unit titles: [unit, question, options, correct index, why] */
+const BANK=[
+[0,'T(n)=2T(n/2)+n solves to',['O(n)','O(n log n)','O(n²)','O(log n)'],1,'Master theorem case 2.'],
+[0,'T(n)=T(n/2)+1 solves to',['O(1)','O(n)','O(log n)','O(n log n)'],2,'The size halves at each step.'],
+[0,'T(n)=4T(n/2)+n solves to',['O(n)','O(n log n)','O(n²)','O(n³)'],2,'n^(log₂4)=n² dominates n.'],
+[1,'Height of an AVL tree with n nodes is',['O(n)','O(log n)','O(√n)','O(1)'],1,'Balance factors keep it logarithmic.'],
+[1,'KMP pattern matching runs in',['O(nm)','O(n+m)','O(n log m)','O(m²)'],1,'The prefix function avoids rechecking text characters.'],
+[1,'A red-black tree never allows',['a black child of a black node','two red nodes in a row','a black root','black leaves'],1,'A red node cannot have a red child.'],
+[2,'Average search time in a good hash table is',['O(1)','O(log n)','O(n)','O(n log n)'],0,'With a bounded load factor, chains stay short.'],
+[2,'Linear probing mainly suffers from',['primary clustering','stack overflow','rebalancing','cycles'],0,'Occupied runs grow and merge.'],
+[2,'A Bloom filter can give',['false negatives only','false positives only','both','neither'],1,'Set bits can overlap between items.'],
+[3,'Huffman coding repeatedly merges the',['two most frequent nodes','two least frequent nodes','first two nodes','longest codes'],1,'Rare symbols end up deepest.'],
+[3,'Greedy is optimal for',['0/1 knapsack','fractional knapsack','travelling salesman','longest path'],1,'Take items by value per weight.'],
+[3,'Activity selection picks activities by earliest',['start time','finish time','duration','deadline penalty'],1,'Finishing early leaves the most room.'],
+[4,'Dynamic programming needs optimal substructure and',['overlapping subproblems','sorted input','a greedy choice','random access'],0,'Stored results get reused.'],
+[4,'LCS of strings of length m and n takes',['O(m+n)','O(mn)','O(2ⁿ)','O(log mn)'],1,'One table cell per prefix pair.'],
+[4,'Floyd-Warshall runs in',['O(V²)','O(E log V)','O(V³)','O(VE)'],2,'Three nested loops over vertices.'],
+[5,'Which detects negative weight cycles?',['Dijkstra','Prim','Bellman-Ford','Kruskal'],2,'One extra relaxation round reveals them.'],
+[5,'Ford-Fulkerson computes',['maximum flow','shortest path','spanning tree','topological order'],0,'It augments along residual paths.'],
+[5,'Strongly connected components can be found by',['Tarjan\'s algorithm','Huffman\'s algorithm','Binary search','Rabin-Karp'],0,'One DFS with low-link values.']];
+const KEY='studyverse1';
+const blank=()=>({units:Object.fromEntries(Object.keys(SUBJ).map(k=>[k,k==='ADS'?ADS.map(u=>({t:u[0],h:u[1],co:u[2],topics:[],src:'',notes:''})):[]])),done:{},plan:[],exam:{},quiz:[],xp:{},chat:[]});
+let S=blank();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.units)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
+const addXP=n=>{S.xp[day()]=Math.max(0,(S.xp[day()]||0)+n);save()};
+const totalXP=()=>Object.values(S.xp).reduce((a,b)=>a+b,0);
+const streak=()=>{let n=0,i=S.xp[day()]>0?0:1;while(S.xp[ago(i)]>0){n++;i++}return n};
+const tid=(s,u,t)=>s+'|'+u+'|'+t;
+function prog(s){let a=0,b=0;S.units[s].forEach((u,i)=>u.topics.forEach(t=>{b++;if(S.done[tid(s,i,t)])a++}));return{a,b,p:b?Math.round(a/b*100):0}}
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const opts=(a,sel)=>a.map(([v,l])=>`<option value="${E(v)}" ${v==sel?'selected':''}>${E(l)}</option>`).join('');
+const subjSel=(id,v)=>`<select id="${id}">${opts(Object.keys(SUBJ).map(k=>[k,k]),v)}</select>`;
+
+let AI=null;
+const aiReady=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null)).then(a=>{AI=a;return a}).catch(()=>null);
+const aiErr=e=>e?.code==='rate_limited'?'The AI is busy or your limit is reached. Try again later.':e?.code==='not_granted'?'AI access was not allowed for this page.':'The AI could not answer. Please try again.';
+const NOAI='The AI tutor works only when this site is opened through its Claude link while signed in.';
+
+const PAGES={home:'Dashboard',syl:'Syllabus',pres:'Presentations',plan:'Study Planner',exam:'Exam Simulator',stats:'Analytics',game:'Achievements',ai:'AI Assistant'};
+let page='home',cur='ADS',slide=0,unit=0,Q=null,timer=null,draft=null;
+for(const[k,v]of Object.entries(PAGES)){const b=document.createElement('button');b.textContent=v;b.dataset.p=k;b.onclick=()=>go(k);$('#nav').append(b)}
+function go(p){page=p;render();scrollTo(0,0)}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===page));V[page]($('#main'))}
+const V={};
+
+V.home=m=>{const x=totalXP(),today=S.plan.filter(t=>t.d<=day()&&!t.done);
+m.innerHTML=`<div class="card hero"><h1>Welcome to your StudyVerse</h1><p>Four subjects, one place to study them.</p></div>
+<div class="grid"><div class="card"><div class="mute">Level</div><div class="big">${1+Math.floor(x/100)}</div>${bar(x%100)}<div class="mute">${x} XP</div></div>
+<div class="card"><div class="mute">Study streak</div><div class="big">${streak()}</div><div class="mute">days in a row</div></div>
+<div class="card"><div class="mute">Tasks due</div><div class="big">${today.length}</div><div class="mute">from your planner</div></div>
+<div class="card"><div class="mute">Quizzes taken</div><div class="big">${S.quiz.length}</div></div></div>
+<h2>Subjects</h2><div class="grid">${Object.entries(SUBJ).map(([k,n])=>{const p=prog(k),u=S.units[k].length;return`<div class="card click" tabindex="0" data-s="${k}"><span class="chip">${k}</span><h3 style="margin-top:8px">${n}</h3>${bar(p.p)}<div class="mute">${p.b?`${p.a} of ${p.b} topics done`:u?`${u} units, topics not added yet`:'Syllabus not added yet'}</div></div>`}).join('')}</div>`;
+m.querySelectorAll('[data-s]').forEach(c=>c.onclick=c.onkeydown=e=>{if(e.type==='click'||e.key==='Enter'){cur=c.dataset.s;go('syl')}})};
+
+/* split syllabus text on , ; . new lines and dashes, keeping brackets together */
+function split(t){const out=[];let d=0,b='';t=t.replace(/\s[–—-]\s|[–—•]/g,';').replace(/\.(\s|$)/g,';$1');for(const c of t){if(c==='(')d++;if(c===')')d=Math.max(0,d-1);if(!d&&/[,;\n]/.test(c)){out.push(b);b=''}else b+=c}out.push(b);return[...new Set(out.map(s=>s.trim()).filter(s=>s.length>1))]}
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const missing=u=>{const have=u.topics.map(norm);return split(u.src).filter(f=>!have.includes(norm(f)))};
+
+V.syl=m=>{const U=S.units[cur],withSrc=U.filter(u=>u.src),miss=withSrc.reduce((a,u)=>a+missing(u).length,0);
+m.innerHTML=`<h1>Syllabus</h1><div class="row">${subjSel('s',cur)}<span class="mute">${SUBJ[cur]}${cur==='ADS'?' · CS2309T · 45 hours':''}</span></div>
+<div class="card"><h3>Coverage checker</h3><div class="mute">${!U.length?'Nothing to check yet. Import or add units below.':`${withSrc.length} of ${U.length} units have official text pasted. ${withSrc.length?miss+' item(s) from that text are missing in your topic lists.':'Paste each unit\'s official text to check that nothing was left out.'}`}</div>${bar(U.length?Math.round(withSrc.filter(u=>!missing(u).length).length/U.length*100):0)}</div>
+${U.map((u,i)=>`<div class="card" style="margin-top:12px"><span class="chip">Unit ${i+1}${u.h?' · '+E(u.h)+' hrs':''}${u.co?' · '+E(u.co):''}</span><h3 style="margin:8px 0">${E(u.t)}</h3>
+${u.topics.map((t,j)=>`<div class="item"><input type="checkbox" id="c${i}_${j}" data-u="${i}" data-j="${j}" ${S.done[tid(cur,i,t)]?'checked':''}><label for="c${i}_${j}">${E(t)}</label><button class="x" aria-label="Remove topic" data-del="${i}_${j}">✕</button></div>`).join('')||'<div class="mute">No topics yet.</div>'}
+<details data-d="${i}"><summary>Add official unit text</summary><p class="mute">Copy this unit's text exactly from the syllabus PDF.</p><textarea id="src${i}">${E(u.src)}</textarea><div class="row"><button class="btn" data-add="${i}">Save and create topics</button>${cur!=='ADS'?`<button class="btn alt" data-rm="${i}">Delete unit</button>`:''}</div></details>
+${u.src&&missing(u).length?`<div style="color:var(--bad)">Missing: ${missing(u).map(E).join(' · ')}</div>`:u.src?'<div style="color:var(--ok)">All pasted items are covered.</div>':''}</div>`).join('')}
+<div class="card" style="margin-top:12px"><h3>Upload syllabus (PDF or text file)</h3><p class="mute">The text is read in your browser. With the AI available, it is sorted into units for you to review.</p>
+<div class="row"><input type="file" id="file" accept=".pdf,.txt" aria-label="Syllabus file"><span class="mute" id="fs"></span></div><div id="draft"></div>
+<h3 style="margin-top:14px">Or add a unit by hand</h3><div class="row"><input id="ut" placeholder="Unit title"><input id="uh" type="number" min="0" placeholder="Hours" style="width:90px"><input id="uc" placeholder="CO" style="width:80px"><button class="btn alt" id="au">Add unit</button></div></div>`;
+$('#s').onchange=e=>{cur=e.target.value;draft=null;unit=0;render()};
+m.querySelectorAll('[data-u]').forEach(c=>c.onchange=()=>{const k=tid(cur,c.dataset.u,U[c.dataset.u].topics[c.dataset.j]);if(c.checked){S.done[k]=1;addXP(10)}else{delete S.done[k];addXP(-10)}render()});
+m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.del.split('_');U[i].topics.splice(j,1);save();render()});
+m.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const u=U[b.dataset.add];u.src=$('#src'+b.dataset.add).value.trim();const have=u.topics.map(norm);split(u.src).forEach(t=>{if(!have.includes(norm(t)))u.topics.push(t)});save();render()});
+m.querySelectorAll('[data-rm]').forEach(b=>{let armed=0;b.onclick=()=>{if(!armed++){b.textContent='Click again to delete';return}const i=+b.dataset.rm;U.splice(i,1);S.done=Object.fromEntries(Object.entries(S.done).filter(([k])=>!k.startsWith(cur+'|')).concat(U.flatMap((u,n)=>u.topics.filter(t=>S.done[tid(cur,n<i?n:n+1,t)]).map(t=>[tid(cur,n,t),1]))));save();render()}});
+$('#au').onclick=()=>{const t=$('#ut').value.trim();if(!t)return $('#ut').focus();U.push({t,h:+$('#uh').value||0,co:$('#uc').value.trim(),topics:[],src:'',notes:''});save();render()};
+$('#file').onchange=e=>readFile(e.target.files[0]);showDraft()};
+
+async function readFile(f){if(!f)return;const st=$('#fs'),s=cur;st.textContent='Reading…';try{let text='';
+if(/\.pdf$/i.test(f.name)){const lib=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';const d=await lib.getDocument({data:await f.arrayBuffer()}).promise;for(let p=1;p<=d.numPages;p++){const c=await(await d.getPage(p)).getTextContent();text+=c.items.map(i=>i.str+(i.hasEOL?'\n':'')).join('')+'\n'}}else text=await f.text();
+if(!text.trim()){st.textContent='No text found. This may be a scanned PDF.';return}
+draft={s,text,units:null};
+if(await aiReady){st.textContent='Sorting into units…';try{const r=await AI.json(`From the syllabus text below for "${SUBJ[s]}", return only JSON {"units":[{"t":title,"h":teaching hours number or 0,"co":course outcome or "","src":the unit's topic text copied word for word}]}. Never add, reword or skip topics.\n\n${text.slice(0,24000)}`);draft.units=(r.units||[]).filter(u=>u&&u.t&&typeof u.src==='string')}catch(x){st.textContent=aiErr(x)}}
+if(page==='syl'&&cur===s){if(st.textContent!==''&&draft.units)st.textContent='Review below.';showDraft()}}catch(x){st.textContent='Could not read this file. Copy the text from it and paste it into a unit instead.'}}
+function showDraft(){const d=$('#draft');if(!d||!draft||draft.s!==cur)return;
+if(draft.units?.length){d.innerHTML=draft.units.map((u,i)=>`<p><b>Unit ${i+1}: ${E(u.t)}</b><br><span class="mute">${E(u.src)}</span></p>`).join('')+`<p class="mute">Compare with your PDF. Importing replaces the ${cur} units${cur==='ADS'?' and uses the PDF titles':''}.</p><button class="btn" id="imp">Import these units</button>`;
+$('#imp').onclick=()=>{S.units[cur]=draft.units.map(u=>({t:String(u.t),h:+u.h||0,co:String(u.co||''),src:u.src,topics:split(u.src),notes:''}));draft=null;save();render()}}
+else d.innerHTML=`<p class="mute">Extracted text. Copy each unit's part into that unit.</p><textarea readonly>${E(draft.text)}</textarea>`}
+
+V.pres=m=>{const U=S.units[cur];unit=Math.min(unit,Math.max(0,U.length-1));const u=U[unit];
+let slides=[];if(u){slides.push(`<span class="chip">${cur} · Unit ${unit+1}</span><h2 style="margin-top:12px">${E(u.t)}</h2><p>${u.h?E(u.h)+' teaching hours':''} ${E(u.co)}</p>`);
+for(let i=0;i<u.topics.length;i+=5)slides.push(`<h2>Topics</h2><ul>${u.topics.slice(i,i+5).map(t=>`<li>${E(t)}</li>`).join('')}</ul>`);
+if(u.notes)slides.push(`<h2>My notes</h2><p style="white-space:pre-wrap">${E(u.notes)}</p>`);
+slides.push(`<h2>Quick recap</h2><p>Can you explain each topic of this unit in two minutes without looking?</p>`)}
+slide=Math.min(slide,Math.max(0,slides.length-1));
+m.innerHTML=`<h1>Presentations</h1><div class="row">${subjSel('s',cur)}${u?`<select id="u" aria-label="Unit">${opts(U.map((x,i)=>[i,'Unit '+(i+1)+': '+x.t]),unit)}</select>`:''}</div>
+${u?`<div class="card slide" id="sl">${slides[slide]}</div><div class="row"><button class="btn alt" id="pv">← Previous</button><span class="mute">${slide+1} / ${slides.length}</span><button class="btn" id="nx">Next →</button><button class="btn alt" id="fu">Full screen</button></div>
+<div class="card"><h3>My notes for this unit</h3><textarea id="nt">${E(u.notes)}</textarea><div class="row"><button class="btn" id="sn">Save to slides</button></div></div>`:'<div class="card">Add this subject\'s units in Syllabus first.</div>'}`;
+$('#s').onchange=e=>{cur=e.target.value;unit=slide=0;render()};if(!u)return;
+$('#u').onchange=e=>{unit=+e.target.value;slide=0;render()};
+const move=d=>{slide=Math.max(0,Math.min(slides.length-1,slide+d));const full=document.fullscreenElement;if(full){full.innerHTML=slides[slide]}else render()};
+V.pres.move=move;$('#pv').onclick=()=>move(-1);$('#nx').onclick=()=>move(1);
+$('#fu').onclick=()=>$('#sl').requestFullscreen?.().catch(()=>{});$('#sl').onclick=()=>document.fullscreenElement&&move(slide===slides.length-1?-99:1);
+$('#sn').onclick=()=>{u.notes=$('#nt').value.trim();save();render()}};
+addEventListener('keydown',e=>{if(page==='pres'&&!/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)){if(e.key==='ArrowRight')V.pres.move?.(1);if(e.key==='ArrowLeft')V.pres.move?.(-1)}});
+addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&page==='pres')render()});
+
+let pomo={left:1500,on:null};
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+V.plan=m=>{m.innerHTML=`<h1>Study Planner</h1><div class="grid"><div class="card"><h3>Make a plan</h3><p class="mute">Spreads unfinished topics (or whole units) over the days before your exam.</p>
+<div class="row">${subjSel('s',cur)}<input type="date" id="ex" aria-label="Exam date" min="${ago(-1)}" value="${E(S.exam[cur]||'')}"><button class="btn" id="mk">Generate</button></div><div class="mute" id="pm"></div></div>
+<div class="card"><h3>Focus timer</h3><div class="big" id="tm">${clock(pomo.left)}</div><div class="row"><button class="btn" id="st">${pomo.on?'Pause':'Start'}</button><button class="btn alt" id="rs">Reset</button></div><div class="mute">25 minutes earns 25 XP</div></div></div>
+<div class="card">${S.plan.length?S.plan.map((t,i)=>`<div class="item"><input type="checkbox" id="p${i}" data-i="${i}" ${t.done?'checked':''}><label for="p${i}"><span class="chip">${E(t.s)}</span> ${E(t.text)}<div class="mute" ${!t.done&&t.d<day()?'style="color:var(--bad)"':''}>${E(t.d)}</div></label></div>`).join(''):'No tasks yet. Pick a subject and exam date above.'}</div>`;
+$('#s').onchange=e=>{cur=e.target.value;render()};
+$('#mk').onclick=()=>{const ex=$('#ex').value,msg=$('#pm');if(!ex||ex<=day())return msg.textContent='Choose a future exam date.';
+const items=S.units[cur].flatMap((u,i)=>u.topics.length?u.topics.filter(t=>!S.done[tid(cur,i,t)]):[`Unit ${i+1}: ${u.t}`]);if(!items.length)return msg.textContent='Nothing left to plan. Add units or unmark topics.';
+const days=Math.round((new Date(ex+'T00:00')-new Date(day()+'T00:00'))/864e5);S.exam[cur]=ex;
+S.plan=S.plan.filter(t=>t.s!==cur||t.done).concat(items.map((text,k)=>({s:cur,text,d:ago(-Math.floor(k*days/items.length)),done:false}))).sort((a,b)=>a.d.localeCompare(b.d));save();render()};
+m.querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.i].done=c.checked;addXP(c.checked?15:-15);render()});
+$('#st').onclick=()=>{if(pomo.on){clearInterval(pomo.on);pomo.on=null}else{let end=Date.now()+pomo.left*1000;pomo.on=setInterval(()=>{pomo.left=Math.max(0,Math.round((end-Date.now())/1000));if(!pomo.left){clearInterval(pomo.on);pomo={left:1500,on:null};addXP(25);if(page==='plan')render()}else if($('#tm'))$('#tm').textContent=clock(pomo.left)},500)}render()};
+$('#rs').onclick=()=>{clearInterval(pomo.on);pomo={left:1500,on:null};render()}};
+
+V.exam=m=>{if(Q)return drawQ(m);
+m.innerHTML=`<h1>Exam Simulator</h1><div class="card"><div class="row">${subjSel('s',cur)}<select id="u" aria-label="Unit"></select></div>
+<div class="row"><button class="btn" id="go">Start practice set (ADS)</button><button class="btn alt" id="gen">Generate new questions with AI</button></div><div class="mute" id="em">One minute per question. The built-in ADS questions are samples based on the unit titles, not official exam questions.</div></div>`;
+const fill=()=>{$('#u').innerHTML=opts([[-1,'All units'],...S.units[cur].map((u,i)=>[i,'Unit '+(i+1)+': '+u.t])],-1);$('#go').disabled=cur!=='ADS'};fill();
+$('#s').onchange=e=>{cur=e.target.value;fill()};
+$('#go').onclick=()=>{const u=+$('#u').value;start(BANK.filter(q=>u<0||q[0]===u).sort(()=>Math.random()-.5).slice(0,10).map(q=>({q:q[1],o:q[2],a:q[3],w:q[4]})))};
+$('#gen').onclick=async e=>{const b=e.target,msg=$('#em'),i=+$('#u').value,s=cur,U=S.units[s];if(!U.length)return msg.textContent='Add this subject\'s syllabus first, so questions stay within it.';
+b.disabled=true;msg.textContent='Writing questions…';if(!await aiReady){msg.textContent=NOAI;return}
+try{const scope=(i<0?U:[U[i]]).map(u=>u.t+': '+(u.topics.join(', ')||'(no topic list)')).join('\n');const r=await AI.json(`Write 8 multiple choice exam questions for ${SUBJ[s]}, only within this syllabus:\n${scope}\nReturn only JSON {"qs":[{"q":"","o":["","","",""],"a":correct index 0-3,"w":"short reason"}]}`,{cache:false});
+const qs=r.qs.filter(q=>q.o?.length===4&&q.a>=0&&q.a<4);if(!qs.length)throw 0;if(page==='exam'&&!Q){cur=s;start(qs)}}catch(x){msg.textContent=aiErr(x);b.disabled=false}}};
+function start(qs){Q={qs,s:cur,i:0,ans:[],left:qs.length*60,end:false};clearInterval(timer);timer=setInterval(()=>{if(--Q.left<=0)finish();else if($('#qt'))$('#qt').textContent=clock(Q.left)},1000);render()}
+function finish(){clearInterval(timer);const sc=Q.qs.filter((q,i)=>Q.ans[i]===q.a).length;Q.end=true;Q.score=sc;S.quiz.push({s:Q.s,p:Math.round(sc/Q.qs.length*100),d:day()});addXP(sc*10);if(page==='exam')render()}
+function drawQ(m){if(Q.end){m.innerHTML=`<h1>Result</h1><div class="card hero"><div class="big">${Q.score} / ${Q.qs.length}</div></div>${Q.qs.map((q,i)=>`<div class="card" style="margin-top:10px"><b>${E(q.q)}</b><div style="color:var(--${Q.ans[i]===q.a?'ok':'bad'})">Your answer: ${E(q.o[Q.ans[i]]??'not answered')}</div><div>Correct: ${E(q.o[q.a])}</div><div class="mute">${E(q.w)}</div></div>`).join('')}<div class="row"><button class="btn" id="bk">New test</button></div>`;$('#bk').onclick=()=>{Q=null;render()};return}
+const q=Q.qs[Q.i];m.innerHTML=`<h1>${E(Q.s)} test</h1><div class="row"><span class="chip">Question ${Q.i+1} of ${Q.qs.length}</span><span class="big" id="qt">${clock(Q.left)}</span></div><div class="card"><h3>${E(q.q)}</h3>${q.o.map((o,i)=>`<button class="btn alt opt ${Q.ans[Q.i]===i?'sel':''}" data-o="${i}">${E(o)}</button>`).join('')}</div>
+<div class="row"><button class="btn alt" id="pv" ${Q.i?'':'disabled'}>Previous</button><button class="btn alt" id="nx" ${Q.i<Q.qs.length-1?'':'disabled'}>Next</button><button class="btn" id="su">Submit test</button></div>`;
+m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{Q.ans[Q.i]=+b.dataset.o;render()});$('#pv').onclick=()=>{Q.i--;render()};$('#nx').onclick=()=>{Q.i++;render()};$('#su').onclick=finish}
+
+function chart(data,max){const w=560,h=180,bw=w/data.length;return`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">${data.map(([l,v],i)=>{const H=max?v/max*130:0;return`<rect x="${i*bw+bw*.22}" y="${150-H}" width="${bw*.56}" height="${Math.max(H,2)}" rx="4" fill="${i%2?'#8b5cf6':'#22d3ee'}"><title>${E(l)}: ${v}</title></rect><text x="${i*bw+bw/2}" y="168" text-anchor="middle">${E(l)}</text><text x="${i*bw+bw/2}" y="${143-H}" text-anchor="middle">${v}</text>`}).join('')}</svg>`}
+V.stats=m=>{const week=[6,5,4,3,2,1,0].map(n=>[ago(n).slice(5),S.xp[ago(n)]||0]),mas=Object.keys(SUBJ).map(k=>[k,prog(k).p]),q=S.quiz.slice(-8).map((x,i)=>[x.s+' '+x.d.slice(8),x.p]);
+m.innerHTML=`<h1>Analytics</h1><div class="card" style="margin-top:14px"><h3>XP in the last 7 days</h3>${chart(week,Math.max(1,...week.map(x=>x[1])))}</div><div class="card" style="margin-top:14px"><h3>Syllabus completed (%)</h3>${chart(mas,100)}</div><div class="card" style="margin-top:14px"><h3>Recent test scores (%)</h3>${q.length?chart(q,100):'<p class="mute">Take a test to see scores here.</p>'}</div>`};
+
+V.game=m=>{const n=Object.keys(S.done).length,B=[['First Step','Finish 1 topic',n>=1],['Topic Hunter','Finish 25 topics',n>=25],['Test Taker','Take 1 test',S.quiz.length>=1],['Perfect Score','Score 100% in a test',S.quiz.some(q=>q.p===100)],['On Fire','3 day streak',streak()>=3],['Unstoppable','7 day streak',streak()>=7],['Planner','Finish 5 planned tasks',S.plan.filter(t=>t.done).length>=5],['Scholar','Earn 500 XP',totalXP()>=500]];
+m.innerHTML=`<h1>Achievements</h1><p class="mute">${B.filter(b=>b[2]).length} of ${B.length} badges unlocked</p><div class="grid">${B.map(([a,b,on])=>`<div class="card ${on?'hero':''}" style="opacity:${on?1:.55}"><div class="big">${on?'🏆':'🔒'}</div><h3>${a}</h3><div class="mute">${b}</div></div>`).join('')}</div>`};
+
+let busy=false;
+V.ai=m=>{m.innerHTML=`<h1>AI Assistant</h1><p class="mute">Ask about any topic. Check important answers against your textbook.</p><div id="log">${S.chat.map(c=>`<div class="msg ${c.role==='user'?'me':''}">${E(c.content)}</div>`).join('')}</div>
+<div class="row">${subjSel('s',cur)}${['Explain a hard topic simply','Give me 5 viva questions','Write a 6-mark answer outline'].map(t=>`<button class="btn alt" data-q="${t}">${t}</button>`).join('')}</div>
+<form class="row" id="f"><input id="in" style="flex:1" placeholder="Type your question" aria-label="Question"><button class="btn" ${busy?'disabled':''}>Send</button><button type="button" class="btn alt" id="cl">Clear</button></form>`;
+$('#s').onchange=e=>cur=e.target.value;$('#cl').onclick=()=>{S.chat=[];save();render()};
+m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#in').value=b.dataset.q+' about ';$('#in').focus()});
+$('#f').onsubmit=async e=>{e.preventDefault();const t=$('#in').value.trim();if(!t||busy)return;busy=true;S.chat.push({role:'user',content:t});render();
+const add=()=>{const d=document.createElement('div');d.className='msg';d.textContent='Thinking…';$('#log')?.append(d);return d};let out=add(),text;
+if(!await aiReady)text=NOAI;else try{const sys=`You are a patient tutor for a second-year engineering student. Current subject: ${SUBJ[cur]}. Units: ${S.units[cur].map(u=>u.t).join('; ')||'not added'}. Answer clearly in plain text.`;
+const msgs=S.chat.slice(-9);if(msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:sys+'\n\n'+msgs[0].content};
+text=(await AI(msgs,{cache:false,onText:x=>{if(!out.isConnected&&page==='ai')out=add();out.textContent=x.text}})).text}catch(x){text=aiErr(x)}
+S.chat.push({role:'assistant',content:text});S.chat=S.chat.slice(-30);busy=false;save();if(page==='ai')render()}};
+render();
+</script>
+</body>
+</html>
